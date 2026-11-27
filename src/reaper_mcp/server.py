@@ -493,6 +493,15 @@ def add_fx(
 
 
 @mcp.tool()
+def execute_lua(code: str) -> dict[str, Any]:
+    """Execute a local Lua chunk inside REAPER and return its JSON-compatible value."""
+    try:
+        return _wrap(adapter.execute_lua(code=code))
+    except Exception as exc:
+        return _err(exc)
+
+
+@mcp.tool()
 def list_fx(track_index: int) -> dict[str, Any]:
     """List all FX plugins on a track (name, fx_index, n_params, enabled).
     Use track_index=-1 for the master track."""

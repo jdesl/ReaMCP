@@ -8,7 +8,7 @@
 --   Package name:  mavriq-lua-sockets
 
 local HOST = "127.0.0.1"
-local PORT = 9001
+local PORT = tonumber(os.getenv("REAPER_BRIDGE_PORT")) or 9001
 
 -- ---------------------------------------------------------------------------
 -- Logging
@@ -209,6 +209,18 @@ end
 -- Helpers  (each receives a `params` table and returns a result table)
 -- ---------------------------------------------------------------------------
 local handlers = {}
+
+-- Execute a caller-supplied Lua chunk and return its JSON-compatible result.
+-- The bridge is already a local control surface; this permits narrowly scoped
+-- adapters to use REAPER APIs that do not yet have a named handler.
+handlers.execute_lua = function(p)
+  if not p.code or type(p.code) ~= 'string' or p.code == '' then
+    error('code is required')
+  end
+  local chunk, compile_error = load(p.code)
+  if not chunk then error('Lua compile error: ' .. tostring(compile_error)) end
+  return { value = chunk() }
+end
 
 -- Returns bpm, time_sig_num, time_sig_denom for the current project
 local function get_tempo_info()

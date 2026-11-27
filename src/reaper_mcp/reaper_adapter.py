@@ -21,6 +21,9 @@ class ReaperAdapter:
     def ping(self) -> dict[str, Any]:
         return self._client.call("ping")
 
+    def execute_lua(self, code: str) -> dict[str, Any]:
+        return self._client.call("execute_lua", code=code)
+
     # ------------------------------------------------------------------
     # Project info
     # ------------------------------------------------------------------

@@ -33,6 +33,7 @@ There are a few other REAPER MCP servers. Here's how they compare:
 - Read and insert automation envelope points; clear envelopes; insert beat-aligned points
 - Copy and repeat time ranges (duplicate chorus, extend outro, etc.)
 - Render a time range to an audio file
+- Execute a local Lua chunk for adapters that need a REAPER API without a named tool
 - Measure loudness (LUFS integrated, short-term, momentary, true peak) for individual tracks or the master mix via non-destructive dry-run render
 - Normalize track volume to a target LUFS level in one call
 
@@ -82,7 +83,7 @@ Optional environment variables:
 | Variable | Default | Description |
 |---|---|---|
 | `REAPER_BRIDGE_HOST` | `127.0.0.1` | Bridge host |
-| `REAPER_BRIDGE_PORT` | `9001` | Bridge port |
+| `REAPER_BRIDGE_PORT` | `9001` | Bridge port (set the same variable when launching the Lua bridge) |
 
 ## MCP tools
 
@@ -145,6 +146,7 @@ Optional environment variables:
 | `nudge_midi_notes` | Humanize all notes in a MIDI item with random timing and velocity offsets |
 | `duplicate_time_range` | Copy all items in a time range and paste them N times after the selection |
 | `render_time_selection` | Render a time range to an audio file using REAPER's render pipeline |
+| `execute_lua` | Execute a local Lua chunk inside REAPER and return its JSON-compatible value |
 | `analyze_track_loudness` | Measure integrated loudness (LUFS), short-term/momentary max, and true peak for a single track via non-destructive dry-run render |
 | `analyze_master_loudness` | Same as above but for the full master mix |
 | `normalize_track` | Measure track loudness and adjust the fader to hit a target LUFS level (default -14 LUFS) |
