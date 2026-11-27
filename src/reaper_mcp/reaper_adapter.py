@@ -336,6 +336,63 @@ class ReaperAdapter:
             fx_index=fx_index,
         )
 
+    def get_fx_named_config(
+        self, track_index: int, fx_index: int, parameter_name: str
+    ) -> dict[str, Any]:
+        return self._client.call(
+            "get_fx_named_config",
+            track_index=track_index,
+            fx_index=fx_index,
+            parameter_name=parameter_name,
+        )
+
+    def set_fx_named_config(
+        self,
+        track_index: int,
+        fx_index: int,
+        parameter_name: str,
+        value: str,
+    ) -> dict[str, Any]:
+        return self._client.call(
+            "set_fx_named_config",
+            track_index=track_index,
+            fx_index=fx_index,
+            parameter_name=parameter_name,
+            value=value,
+        )
+
+    def get_fx_chunk(
+        self,
+        track_index: int,
+        fx_index: int,
+        chunk_name: str = "vst_chunk",
+        output_path: str | None = None,
+    ) -> dict[str, Any]:
+        return self._client.call(
+            "get_fx_chunk",
+            track_index=track_index,
+            fx_index=fx_index,
+            chunk_name=chunk_name,
+            output_path=output_path,
+        )
+
+    def set_fx_chunk(
+        self,
+        track_index: int,
+        fx_index: int,
+        chunk_base64: str | None = None,
+        input_path: str | None = None,
+        chunk_name: str = "vst_chunk",
+    ) -> dict[str, Any]:
+        return self._client.call(
+            "set_fx_chunk",
+            track_index=track_index,
+            fx_index=fx_index,
+            chunk_base64=chunk_base64,
+            input_path=input_path,
+            chunk_name=chunk_name,
+        )
+
     def duplicate_time_range(
         self,
         start_time: float,

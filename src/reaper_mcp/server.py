@@ -600,6 +600,104 @@ def list_fx_presets(
         return _err(exc)
 
 
+@mcp.tool()
+def get_fx_named_config(
+    track_index: int, fx_index: int, parameter_name: str
+) -> dict[str, Any]:
+    """
+    Read a plug-in-specific named configuration value exposed by REAPER's
+    TrackFX_GetNamedConfigParm API. Examples: fx_ident, fx_type, pdc,
+    vst_chunk, or plug-in-specific values.
+    """
+    try:
+        return _wrap(
+            adapter.get_fx_named_config(
+                track_index=track_index,
+                fx_index=fx_index,
+                parameter_name=parameter_name,
+            )
+        )
+    except Exception as exc:
+        return _err(exc)
+
+
+@mcp.tool()
+def set_fx_named_config(
+    track_index: int, fx_index: int, parameter_name: str, value: str
+) -> dict[str, Any]:
+    """
+    Write a plug-in-specific named configuration value through REAPER's
+    TrackFX_SetNamedConfigParm API. Use with care; vst_chunk changes the full
+    plug-in state.
+    """
+    try:
+        return _wrap(
+            adapter.set_fx_named_config(
+                track_index=track_index,
+                fx_index=fx_index,
+                parameter_name=parameter_name,
+                value=value,
+            )
+        )
+    except Exception as exc:
+        return _err(exc)
+
+
+@mcp.tool()
+def get_fx_chunk(
+    track_index: int,
+    fx_index: int,
+    chunk_name: str = "vst_chunk",
+    output_path: str | None = None,
+) -> dict[str, Any]:
+    """
+    Get a plug-in's serialized state chunk as base64.
+
+    If output_path is supplied, the bridge writes the base64 text to that
+    absolute path and returns metadata instead of embedding the full chunk in
+    the response.
+    """
+    try:
+        return _wrap(
+            adapter.get_fx_chunk(
+                track_index=track_index,
+                fx_index=fx_index,
+                chunk_name=chunk_name,
+                output_path=output_path,
+            )
+        )
+    except Exception as exc:
+        return _err(exc)
+
+
+@mcp.tool()
+def set_fx_chunk(
+    track_index: int,
+    fx_index: int,
+    chunk_base64: str | None = None,
+    input_path: str | None = None,
+    chunk_name: str = "vst_chunk",
+) -> dict[str, Any]:
+    """
+    Apply a plug-in serialized state chunk.
+
+    Provide either chunk_base64 directly or input_path to an absolute file
+    containing the base64 chunk text.
+    """
+    try:
+        return _wrap(
+            adapter.set_fx_chunk(
+                track_index=track_index,
+                fx_index=fx_index,
+                chunk_base64=chunk_base64,
+                input_path=input_path,
+                chunk_name=chunk_name,
+            )
+        )
+    except Exception as exc:
+        return _err(exc)
+
+
 # ---------------------------------------------------------------------------
 # Tempo & project parameters
 # ---------------------------------------------------------------------------

@@ -123,6 +123,10 @@ Optional environment variables:
 | `remove_fx` | Remove an FX from the chain |
 | `set_fx_preset` | Load a named FX preset; falls back to index-scan with case-insensitive matching. Use `track_index=-1` for master track |
 | `list_fx_presets` | List factory and file-based presets for a plugin already on a track |
+| `get_fx_named_config` | Read a plug-in-specific named configuration value exposed by REAPER |
+| `set_fx_named_config` | Write a plug-in-specific named configuration value exposed by REAPER |
+| `get_fx_chunk` | Get a plug-in's serialized VST/CLAP state as base64, optionally saving it to a file |
+| `set_fx_chunk` | Apply a saved plug-in state chunk to a track FX |
 | `get_tempo` | Read BPM and time signature |
 | `set_tempo` | Set BPM and optional time signature |
 | `set_project_parameter` | Set `loop_start`, `loop_end`, `loop_enabled`, `cursor_position`, `playrate` |

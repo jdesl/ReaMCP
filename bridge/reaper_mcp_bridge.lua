@@ -944,6 +944,126 @@ handlers.list_fx_presets = function(p)
   }
 end
 
+-- Get a plug-in specific named configuration value.
+-- params: track_index, fx_index, parameter_name (e.g. 'fx_ident', 'pdc', 'vst_chunk')
+handlers.get_fx_named_config = function(p)
+  local track = track_at(p.track_index)
+  if not track then error('Track index out of range: ' .. tostring(p.track_index)) end
+  local n_fx = reaper.TrackFX_GetCount(track)
+  if p.fx_index < 0 or p.fx_index >= n_fx then
+    error('FX index out of range: ' .. tostring(p.fx_index))
+  end
+  if not p.parameter_name then error('parameter_name is required') end
+
+  local ok, value = reaper.TrackFX_GetNamedConfigParm(track, p.fx_index, p.parameter_name)
+  value = value or ''
+  return {
+    track_index    = p.track_index,
+    fx_index       = p.fx_index,
+    parameter_name = p.parameter_name,
+    supported      = ok and true or false,
+    value          = value,
+    value_length   = #value,
+    preview        = value:sub(1, 160),
+  }
+end
+
+-- Set a plug-in specific named configuration value.
+-- params: track_index, fx_index, parameter_name, value
+-- Some write-only values (notably vst_chunk) cannot be reliably read back.
+handlers.set_fx_named_config = function(p)
+  local track = track_at(p.track_index)
+  if not track then error('Track index out of range: ' .. tostring(p.track_index)) end
+  local n_fx = reaper.TrackFX_GetCount(track)
+  if p.fx_index < 0 or p.fx_index >= n_fx then
+    error('FX index out of range: ' .. tostring(p.fx_index))
+  end
+  if not p.parameter_name then error('parameter_name is required') end
+  p.value = p.value or ''
+
+  local applied = reaper.TrackFX_SetNamedConfigParm(track, p.fx_index, p.parameter_name, p.value)
+  local _, readback = reaper.TrackFX_GetNamedConfigParm(track, p.fx_index, p.parameter_name)
+  return {
+    track_index    = p.track_index,
+    fx_index       = p.fx_index,
+    parameter_name = p.parameter_name,
+    applied        = applied and true or false,
+    readback       = readback,
+    readback_length = #(readback or ''),
+  }
+end
+
+-- Get a plug-in's serialized chunk (base64 from REAPER's named-config API).
+-- params: track_index, fx_index, optional chunk_name ('vst_chunk' default),
+--         optional output_path (writes the base64 text to disk and omits it from JSON)
+handlers.get_fx_chunk = function(p)
+  local track = track_at(p.track_index)
+  if not track then error('Track index out of range: ' .. tostring(p.track_index)) end
+  local n_fx = reaper.TrackFX_GetCount(track)
+  if p.fx_index < 0 or p.fx_index >= n_fx then
+    error('FX index out of range: ' .. tostring(p.fx_index))
+  end
+  local chunk_name = p.chunk_name or 'vst_chunk'
+  local ok, chunk = reaper.TrackFX_GetNamedConfigParm(track, p.fx_index, chunk_name)
+  chunk = chunk or ''
+
+  local result = {
+    track_index  = p.track_index,
+    fx_index     = p.fx_index,
+    chunk_name   = chunk_name,
+    supported    = ok and true or false,
+    chunk_length = #chunk,
+  }
+  if not ok then return result end
+
+  if p.output_path then
+    local f, err = io.open(p.output_path, 'wb')
+    if not f then error('Cannot write chunk output: ' .. tostring(err)) end
+    f:write(chunk)
+    f:close()
+    result.saved = true
+    result.output_path = p.output_path
+    result.preview = chunk:sub(1, 160)
+    return result
+  end
+
+  result.chunk_base64 = chunk
+  result.preview = chunk:sub(1, 160)
+  return result
+end
+
+-- Apply a plug-in serialized chunk.
+-- params: track_index, fx_index, chunk_name optional, plus exactly one of
+--         chunk_base64 or input_path containing the base64 chunk text.
+handlers.set_fx_chunk = function(p)
+  local track = track_at(p.track_index)
+  if not track then error('Track index out of range: ' .. tostring(p.track_index)) end
+  local n_fx = reaper.TrackFX_GetCount(track)
+  if p.fx_index < 0 or p.fx_index >= n_fx then
+    error('FX index out of range: ' .. tostring(p.fx_index))
+  end
+
+  local chunk = p.chunk_base64
+  if p.input_path then
+    local f, err = io.open(p.input_path, 'rb')
+    if not f then error('Cannot read chunk input: ' .. tostring(err)) end
+    chunk = f:read('*a') or ''
+    f:close()
+  end
+  if not chunk then error('chunk_base64 or input_path is required') end
+
+  local chunk_name = p.chunk_name or 'vst_chunk'
+  local applied = reaper.TrackFX_SetNamedConfigParm(track, p.fx_index, chunk_name, chunk)
+  return {
+    track_index   = p.track_index,
+    fx_index      = p.fx_index,
+    chunk_name    = chunk_name,
+    applied       = applied and true or false,
+    chunk_length  = #chunk,
+    input_path    = p.input_path,
+  }
+end
+
 -- Set tempo (and optionally time signature)
 handlers.set_tempo = function(p)
   local bpm   = p.bpm
